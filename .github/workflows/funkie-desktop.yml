@@ -41,7 +41,7 @@ jobs:
   build:
     name: Build macOS arm64 DMG
     if: github.repository != 'pingdotgg/t3code'
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       # Skip the vendored .repos tree, as upstream does; its orphaned gitlinks
@@ -57,6 +57,20 @@ jobs:
           git fetch --no-tags --depth=1 origin "$CHECKOUT_REF"
           git sparse-checkout set --no-cone '/*' '!/.repos/'
           git checkout --detach FETCH_HEAD
+
+      # macos-26 runners are often unavailable; macos-15 has far more capacity
+      # and ships Xcode 26, which the Apple Speech helper needs for its SDK.
+      - name: Select Xcode 26
+        run: |
+          set -euo pipefail
+          xcode=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$xcode" ]; then
+            echo "No Xcode 26 on this runner" >&2
+            ls -d /Applications/Xcode*.app >&2
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcrun swiftc --version
 
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1
