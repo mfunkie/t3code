@@ -1,0 +1,13 @@
+{
+  "name": "canvas-shell",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "watch": "node scripts/build.ts --watch"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "canvas-ui": "workspace:*"
+  }
+}

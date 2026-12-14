@@ -1,0 +1,25 @@
+{
+  "name": "canvas-mcp",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "canvas-mcp": "./dist/server.js"
+  },
+  "exports": {
+    "./types": "./src/types.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p .",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "esbuild": "^0.28.2",
+    "typescript": "^6"
+  }
+}

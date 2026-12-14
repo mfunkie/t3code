@@ -1,0 +1,24 @@
+{
+  "name": "canvas-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build --mode mcp-app && vite build --mode pane",
+    "watch": "vite build --mode pane --watch",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "canvas-mcp": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^6",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
