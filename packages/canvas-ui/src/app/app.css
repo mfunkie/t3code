@@ -1,0 +1,32 @@
+html,
+body {
+  margin: 0;
+  background: transparent;
+}
+.cv-app {
+  background: transparent;
+}
+.cv-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.cv-card-main {
+  flex: 1;
+  min-width: 0;
+}
+.cv-card-meta {
+  color: var(--cv-muted);
+  font-size: 12px;
+}
+.cv-expanded {
+  height: 620px;
+  display: flex;
+  flex-direction: column;
+}
+.cv-fullscreen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

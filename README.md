@@ -1,123 +1,74 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
+# T3 Canvas
 
-<h1 align="center">T3 Code</h1>
+A design canvas for [T3 Code](https://github.com/pingdotgg/t3code): the agent publishes an HTML page, you see it in a pane beside the chat, pin comments on it, and send them back into the conversation.
 
-<p align="center">The open-source control plane for coding agents.</p>
+It uses T3 Code's own extension points and changes none of its code:
 
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
+- **Custom frontend** (desktop: View → Use Custom Frontend…). The build here is T3 Code's own web app, built untouched from the release tag that matches your installed app, with the canvas pane added to its `index.html`.
+- **MCP server** (Settings → Tools). The agent publishes and revises canvases and reads your comments. It's also an [MCP App](https://github.com/modelcontextprotocol/ext-apps), so the web app and mobile show a canvas card in the chat even without the custom frontend.
 
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
-
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
-
-It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent. If an agent is set up on your computer, T3 Code can control it.
-
-## What you get
-
-- **Your subscriptions.** T3 Code does not resell tokens. It drives the agents you are already signed in to.
-- **Every agent in one place.** Change models in the middle of a thread. Let Claude hand a task to Codex.
-- **Desktop, web, and phone.** One server, and every client shows the same threads. There are apps for iOS and Android.
-- **Remote ready.** Run agents on any machine. Connect over your local network, Tailscale, or [T3 Connect](./docs/user/remote-access.md).
-- **Git built in.** Each thread can work in its own worktree. Review the diff, then commit, push, and open a pull request with one button.
-- **Fast.** Performance is a feature here. We measure it, and we treat a dropped frame as a bug.
-- **Open.** Source code is MIT licensed. If you don't like something, fork it under your own branding (see [Trademarks and forks](#trademarks-and-forks)).
-
-## Install
-
-### Desktop app
-
-[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. You can also use a package manager:
-
-| Platform       | Command                                                              |
-| -------------- | -------------------------------------------------------------------- |
-| macOS          | `brew install --cask t3-code`                                        |
-| Windows        | `winget install T3Tools.T3Code` or `scoop install extras/t3code`     |
-| Arch Linux     | `yay -S t3code-bin`                                                  |
-| Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
-| Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
-
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
-
-### Command line
-
-This installs the `t3` command. Run `t3` to start the server and open the web app.
-
-```bash
-curl -fsSL https://t3.codes/install.sh | sh
+```
+packages/
+  canvas-mcp/    MCP server (stdio) + local HTTP API the pane talks to
+  canvas-ui/     React UI: the side pane and the in-chat MCP App viewer
+  canvas-shell/  Builds the custom frontend folder
+t3code-version   T3 Code release tag to build the frontend from
 ```
 
-On Windows, in PowerShell:
+## Setup
 
-```powershell
-irm https://t3.codes/install.ps1 | iex
+Requirements: Node 22.18+, pnpm, git, and [Vite+](https://viteplus.dev/guide/) (`vp`, used to build T3 Code itself).
+
+```sh
+pnpm i
+echo v0.1.16 > t3code-version   # match About T3 Code in your desktop app
+pnpm build
 ```
 
-To try it once without an install, run `npx t3@latest`.
+The first build clones T3 Code at that tag into `.t3code/` and builds its web app, which takes a few minutes. Later builds reuse it.
 
-### Phone
+1. **Add the MCP server.** In T3 Code, Settings → Tools → add a server, or put this in `~/.t3/userdata/settings.json`:
 
-Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+   ```json
+   {
+     "mcpServers": {
+       "canvas": { "command": "node", "args": ["/absolute/path/to/this/repo/packages/canvas-mcp/dist/server.js"] }
+     }
+   }
+   ```
 
-### Sign in to an agent
+   New agent sessions pick it up.
 
-T3 Code needs one agent that is installed and signed in. For example, install [Claude Code](https://claude.com/product/claude-code) and run `claude auth login`, or install [Codex CLI](https://developers.openai.com/codex/cli) and run `codex login`.
+2. **Use the custom frontend.** In the desktop app, View → Use Custom Frontend… → Browse… → choose `out/frontend` → Trust and Use. View → Restore Bundled Frontend switches back.
 
-[Provider setup](./docs/user/install.md#providers) has the steps for each agent. [Install T3 Code](./docs/user/install.md) covers nightly builds, AppImage, WSL, and NixOS.
+## Using it
 
-## "Wait, what are you selling me?"
+Ask the agent for a design, for example "Mock up a pricing page as a canvas." It calls `canvas_publish`, and the pane opens on the right.
 
-Nothing. We built T3 Code because we wanted the best possible development experience with agents. We were inspired by existing solutions like the Codex desktop app, Conductor, Claude Desktop and Cursor Glass, but none met our bar.
+- **Comment** turns on pin mode. Click any element on the canvas, type, and press Add comment (⌘/Ctrl+Enter).
+- **Send to chat** puts your unsent comments into the thread's composer using T3 Code's thread prompt link. Read it over and press Enter.
+- The agent revises with `canvas_update`. The pane follows the new version, and open comments carry over to it. Comments the agent resolves drop off the list (Show resolved brings them back).
+- The version menu shows earlier versions. The canvas menu switches between canvases in this thread and others.
+- Drag the pane's left edge to resize it. The Canvas tab on the right edge reopens it.
 
-We wanted something performant, remote-ready, and truly open. If we ever go the wrong direction, we want you to have everything you need to fork the source code and build the tool that you want, under your own name and branding.
+Agent tools: `canvas_publish`, `canvas_update`, `canvas_list`, `canvas_read_comments`, `canvas_resolve_comments`. The viewer also uses `canvas_get` and `canvas_comment`, which are marked app-only.
 
-## Documentation
+## Updating T3 Code
 
-- [Install and first run](./docs/user/install.md)
-- [Remote access from a phone or another machine](./docs/user/remote-access.md)
-- [Permission modes](./docs/user/permission-modes.md)
-- [Source control](./docs/user/source-control.md)
-- [Connect outside agents over MCP](./docs/user/outside-agents.md)
-- [FAQ](./docs/user/faq.md)
+When the desktop app updates, put the new version in `t3code-version` and run `pnpm build`. The window reloads when the new `index.html` lands. If T3 Code's `index.html` ever changes shape so the pane can't be injected, the build stops with an error instead of producing a broken frontend.
 
-[All docs](./docs/README.md) has the full list.
+For pane development, `pnpm dev:pane` rebuilds the pane on save and refreshes `out/frontend`.
 
-## Contributing
+## How it fits together
 
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
+- Canvases and comments live in `~/.t3-canvas` (`CANVAS_HOME` overrides it). Each agent session starts its own MCP process. The first one also serves a small HTTP API on `127.0.0.1:4821` (`CANVAS_PORT`), and the others take over if it exits.
+- The pane runs in the same page as the stock app. It shrinks `#root` while open, reads the current thread from the URL, loads canvases from the HTTP API, and gets live updates over server-sent events.
+- Canvas pages load in an iframe with a small injected script that turns clicks into anchors (a CSS selector, the element's text and a point inside it) and draws the pins.
+- A canvas belongs to a thread when the agent's MCP process sees `T3CODE_THREAD_ID`. When it doesn't, the canvas shows under Recent for every thread.
 
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
+## Limits
 
-## License
-
-The source code in this repository is licensed under the [MIT License](./LICENSE).
-
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to T3 Tools, Inc.'s trademarks, branding, or trade dress, including the **T3 Code** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on T3 Code's source code:
-
-- **Use your own branding.** Replace the T3 Code name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the T3 Code name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by T3 Tools, Inc.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of T3 Code when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+- The pane is desktop only (and any browser build you make the same way). app.t3.codes and mobile get the in-chat MCP App card instead, which needs a provider that renders MCP Apps (Claude Code 2.1.301+ or Codex).
+- The pane reaches the canvas server on `127.0.0.1`, so it works when the agent runs on the same machine as the desktop app. For a remote environment, point the pane at a reachable address with the ⚙ button.
+- Send to chat fills the composer and doesn't send by itself, because T3 Code's prompt links never auto-send.
+- A custom frontend runs with your desktop app's permissions. Only use a build you made from this repo.
